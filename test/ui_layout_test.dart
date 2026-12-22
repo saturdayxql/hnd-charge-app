@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hnd_charge_app/area_controller.dart';
 import 'package:hnd_charge_app/main.dart';
@@ -6,8 +7,12 @@ import 'package:hnd_charge_app/station_card.dart';
 import 'package:hnd_charge_app/station_config.dart';
 import 'package:hnd_charge_app/station_service.dart';
 import 'package:hnd_charge_app/status_style.dart';
+import 'package:hnd_charge_app/summary_header.dart';
+
+import 'app_test_support.dart';
 
 void main() {
+  mockDefaultAreaSettings();
   test('Station level uses only current success and keeps red as no-free', () {
     StationLevel level(QueryPhase phase, List<int?> states) => stationLevelOf(
       StationResult(knownStations.first)
@@ -37,7 +42,28 @@ void main() {
     expect(find.text('本轮空闲数量未知'), findsOneWidget);
     expect(find.text('—'), findsOneWidget);
     expect(find.text('个可用插口'), findsNothing);
-    expect(find.text('已完成 20/20 · 成功 0 · 失败 20'), findsOneWidget);
+    expect(find.text('0/20 台查询成功 · 20 台失败'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('Partial success keeps the failure count and known ports', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: StationPage(
+          loader: (code) async {
+            if (code == knownStations.first.code) {
+              throw const StationException('设备不在线');
+            }
+            return [const PortInfo(1, 1)];
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('个可用插口'), findsOneWidget);
+    expect(find.textContaining('19/20 台查询成功 · 1 台失败'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
     expect(tester.takeException(), isNull);
   });
   testWidgets('Narrow large-text success card with free ports stays readable', (
@@ -90,7 +116,7 @@ void main() {
     expect(calls.length, 20);
     // A drag that is still in progress must not start a new area query.
     final gesture = await tester.startGesture(
-      tester.getCenter(find.byType(TabBarView)),
+      tester.getCenter(find.byType(SummaryHeader)),
     );
     await gesture.moveBy(const Offset(-50, 0));
     await gesture.moveBy(const Offset(-150, 0));
@@ -101,7 +127,7 @@ void main() {
     await gesture.up();
     await tester.pumpAndSettle();
     expect(calls.skip(20), lantingStations.map((s) => s.code));
-    expect(find.text('已完成 12/12 · 成功 12 · 失败 0'), findsOneWidget);
+    expect(find.textContaining('12/12 台查询成功 · '), findsOneWidget);
     expect(tester.widget<TabBar>(find.byType(TabBar)).controller!.index, 1);
     expect(tester.takeException(), isNull);
   });
@@ -138,7 +164,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('area-二餐')));
     await tester.pumpAndSettle();
     expect(calls, 26);
-    expect(find.text('已完成 6/6 · 成功 6 · 失败 0'), findsOneWidget);
+    expect(find.textContaining('6/6 台查询成功 · '), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
   testWidgets('Normal text keeps all four areas in one row', (tester) async {
@@ -159,7 +185,7 @@ void main() {
     expect(last.right, lessThanOrEqualTo(360));
     expect(tester.takeException(), isNull);
   });
-  testWidgets('Overview cell scrolls to its card without new requests', (
+  testWidgets('Map semantics reveals the selected card without new requests', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(390, 780);
@@ -178,15 +204,24 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final card = find.text('18号桩');
-    expect(tester.getRect(card).top, greaterThan(780));
-    await tester.tap(find.byKey(const ValueKey('overview-18')));
+    final card = find.byKey(const ValueKey('map-detail-1'));
+    expect(card, findsNothing);
+    final semantics = tester.ensureSemantics();
+    try {
+      await tester.pump();
+      final label = find.bySemanticsLabel('1 号桩，1 个空口');
+      expect(label, findsOneWidget);
+      final node = tester.getSemantics(label);
+      expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+      node.owner!.performAction(node.id, SemanticsAction.tap);
+    } finally {
+      semantics.dispose();
+    }
     await tester.pumpAndSettle();
-    final rect = tester.getRect(card);
-    expect(rect.top, greaterThan(0));
+    expect(card, findsOneWidget);
     expect(
-      rect.bottom,
-      lessThan(tester.getTopLeft(find.byKey(const Key('bottom-bar'))).dy),
+      tester.getTopLeft(card).dy,
+      lessThan(tester.getTopLeft(find.text('各桩具体情况')).dy),
     );
     expect(calls, 20);
     expect(tester.takeException(), isNull);

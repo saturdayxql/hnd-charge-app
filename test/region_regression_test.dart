@@ -6,7 +6,10 @@ import 'package:hnd_charge_app/area_controller.dart';
 import 'package:hnd_charge_app/main.dart';
 import 'package:hnd_charge_app/station_service.dart';
 
+import 'app_test_support.dart';
+
 void main() {
+  mockDefaultAreaSettings();
   test('Legacy 0-9 and new 1-10 numbering are retained exactly', () {
     for (final start in [0, 1]) {
       final result = parsePorts({
@@ -84,14 +87,15 @@ void main() {
         MaterialApp(home: StationPage(loader: (_) => pending.future)),
       );
       // Tap while the first area is still loading; let the tab animation end.
+      await tester.pump();
       await tester.tap(find.byKey(const ValueKey('area-兰亭')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('已完成 0/12 · 成功 0 · 失败 0'), findsOneWidget);
+      expect(find.text('已完成 0/12'), findsOneWidget);
       expect(tester.widget<TabBar>(find.byType(TabBar)).controller!.index, 1);
       pending.complete(List.generate(10, (i) => PortInfo(i, 2)));
       await tester.pumpAndSettle();
-      expect(find.text('已完成 12/12 · 成功 12 · 失败 0'), findsOneWidget);
+      expect(find.textContaining('12/12 台查询成功 · '), findsOneWidget);
       expect(find.text('0'), findsWidgets);
       expect(tester.takeException(), isNull);
     },

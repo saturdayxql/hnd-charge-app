@@ -29,22 +29,23 @@ const knownStations = [
   StationConfig(20, '2TH00016905'),
 ];
 
-// 兰亭编号来自原参考项目的 areas.dart；现场位置尚未绘制。
+// 兰亭清单参考原项目；4、5、11号按用户2026-11-20现场核对更新。
 const lantingStations = [
   StationConfig(1, '4GR00007971', area: '兰亭'),
   StationConfig(2, '4GR00008013', area: '兰亭'),
   StationConfig(3, '4GR00007975', area: '兰亭'),
-  StationConfig(4, '4GR00007977', area: '兰亭'),
-  StationConfig(5, '4GR00007978', area: '兰亭'),
+  StationConfig(4, '2TH00018600', area: '兰亭'),
+  StationConfig(5, '2TH00018601', area: '兰亭'),
   StationConfig(6, '4GR00008016', area: '兰亭'),
   StationConfig(7, '4GR00007974', area: '兰亭'),
   StationConfig(8, '4GR00007996', area: '兰亭'),
   StationConfig(9, '4GR00008014', area: '兰亭'),
   StationConfig(10, '4GR00007994', area: '兰亭'),
-  StationConfig(11, '4GR00007992', area: '兰亭'),
+  StationConfig(11, '2TH00020905', area: '兰亭'),
   StationConfig(12, '4GR00007973', area: '兰亭'),
 ];
-// 二餐与行政楼：沿用原参考项目设备清单及顺序，地图待现场确认。
+// 二餐保留原清单及序号，位置按用户2026-11-20现场草图映射。
+// 行政楼沿用原清单，位置图仍待现场资料。
 const diningStations = [
   StationConfig(1, '4GR00009820', area: '二餐'),
   StationConfig(2, '4GR00009377', area: '二餐'),

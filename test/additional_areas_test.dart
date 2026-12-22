@@ -2,10 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hnd_charge_app/area_controller.dart';
 import 'package:hnd_charge_app/main.dart';
+import 'package:hnd_charge_app/station_map.dart';
 import 'package:hnd_charge_app/station_config.dart';
 import 'package:hnd_charge_app/station_service.dart';
 
+import 'app_test_support.dart';
+
 void main() {
+  mockDefaultAreaSettings();
   test('New configurations match source and all 40 devices are unique', () {
     expect(diningStations.map((s) => s.code), [
       '4GR00009820',
@@ -60,14 +64,10 @@ void main() {
       await tester.tap(find.byKey(ValueKey('area-$name')));
       await tester.pumpAndSettle();
       final count = stationAreas[name]!.length;
-      expect(find.text('已完成 $count/$count · 成功 $count · 失败 0'), findsOneWidget);
+      expect(find.textContaining('$count/$count 台查询成功 · '), findsOneWidget);
       expect(
-        tester
-            .widget<SegmentedButton<bool>>(find.byType(SegmentedButton<bool>))
-            .segments
-            .last
-            .enabled,
-        isFalse,
+        find.byType(StationMap),
+        name == '二餐' ? findsOneWidget : findsNothing,
       );
       expect(find.text('0'), findsWidgets);
       expect(tester.takeException(), isNull);

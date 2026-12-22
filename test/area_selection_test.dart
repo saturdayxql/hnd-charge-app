@@ -4,10 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hnd_charge_app/area_controller.dart';
 import 'package:hnd_charge_app/main.dart';
+import 'package:hnd_charge_app/station_map.dart';
 import 'package:hnd_charge_app/station_config.dart';
 import 'package:hnd_charge_app/station_service.dart';
 
+import 'app_test_support.dart';
+
 void main() {
+  mockDefaultAreaSettings();
   test('Area switches while loading, ignores old responses and queries only new queue', () async {
     final gate = Completer<List<PortInfo>>();
     var blocked = true;
@@ -41,7 +45,7 @@ void main() {
     c.dispose();
   });
   testWidgets(
-    'Region picker shows 12-station progress and disables missing map',
+    'Region picker shows 12-station progress and enables Lanting map',
     (tester) async {
       var calls = 0;
       await tester.pumpWidget(
@@ -58,15 +62,8 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('area-兰亭')));
       await tester.pumpAndSettle();
       expect(calls, 32);
-      expect(find.text('已完成 12/12 · 成功 12 · 失败 0'), findsOneWidget);
-      expect(
-        tester
-            .widget<SegmentedButton<bool>>(find.byType(SegmentedButton<bool>))
-            .segments
-            .last
-            .enabled,
-        isFalse,
-      );
+      expect(find.textContaining('12/12 台查询成功 · '), findsOneWidget);
+      expect(tester.widget<StationMap>(find.byType(StationMap)).area, '兰亭');
       await tester.scrollUntilVisible(
         find.text('12号桩'),
         400,

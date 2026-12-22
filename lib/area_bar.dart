@@ -29,21 +29,30 @@ class AreaBar extends StatelessWidget {
         painter.dispose();
       }
       if (widest + 8 <= constraints.maxWidth / areas.length) {
-        return TabBar(
-          controller: tabs,
-          labelStyle: _style,
-          unselectedLabelStyle: _style.copyWith(fontWeight: FontWeight.w400),
-          labelColor: PortStatus.available.color,
-          unselectedLabelColor: subtleColor,
-          indicatorColor: PortStatus.available.color,
-          indicatorWeight: 3,
-          indicatorSize: TabBarIndicatorSize.label,
-          labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-          dividerColor: lineColor,
-          tabs: [
-            for (final area in areas)
-              Tab(key: ValueKey('area-$area'), height: 46, text: area),
-          ],
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppPalette.lavender,
+            borderRadius: BorderRadius.circular(17),
+          ),
+          child: TabBar(
+            controller: tabs,
+            labelStyle: _style,
+            unselectedLabelStyle: _style.copyWith(fontWeight: FontWeight.w400),
+            labelColor: Colors.white,
+            unselectedLabelColor: subtleColor,
+            indicator: BoxDecoration(
+              color: AppPalette.primary,
+              borderRadius: BorderRadius.circular(13),
+            ),
+            indicatorPadding: const EdgeInsets.all(4),
+            indicatorSize: TabBarIndicatorSize.tab,
+            labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+            dividerColor: Colors.transparent,
+            tabs: [
+              for (final area in areas)
+                Tab(key: ValueKey('area-$area'), height: 48, text: area),
+            ],
+          ),
         );
       }
       return ListenableBuilder(
@@ -78,6 +87,7 @@ class AreaBar extends StatelessWidget {
   Widget _button(int i) {
     final selected = tabs.index == i;
     final style = ButtonStyle(
+      minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
       padding: const WidgetStatePropertyAll(
         EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       ),
